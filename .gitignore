@@ -7,5 +7,8 @@ wheels/
 *.egg-info
 .env
 
+# Config files
+config.json 
+
 # Virtual environments
 .venv

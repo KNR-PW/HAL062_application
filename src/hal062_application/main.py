@@ -2,20 +2,19 @@
 # SPDX-License-Identifier: LicenseRef-Qt-Commercial OR BSD-3-Clause
 from __future__ import annotations
 
-import signal
 import sys
 
 import connections
 import inputs
 import rover_logic
-from PySide6.QtCore import QTimer
+from appconfig import settings
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 if __name__ == "__main__":
     app = QGuiApplication(sys.argv)
 
-    rover_connection = connections.TcpClient("127.0.0.1", 8888)
+    rover_connection = connections.TcpClient(settings.rover_ip, settings.rover_port)
 
     input_state = inputs.InputState()
     input_manager = inputs.InputManager(input_state)
@@ -48,7 +47,6 @@ if __name__ == "__main__":
     roverLogic_thread.start()
 
     app.aboutToQuit.connect(gamepad_thread.stop)
-    # app.aboutToQuit.connect(rover_connection.stop)
 
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("inputManager", input_manager)
@@ -59,10 +57,10 @@ if __name__ == "__main__":
     engine.loadFromModule("Static", "Main")
 
     # Make python read signals every 500ms so ctrl+C will work
-    signal.signal(signal.SIGINT, lambda sig, frame: app.quit())
-    timer = QTimer()
-    timer.start(500)
-    timer.timeout.connect(lambda: None)
+    # signal.signal(signal.SIGINT, lambda sig, frame: app.quit())
+    # timer = QTimer()
+    # timer.start(500)
+    # timer.timeout.connect(lambda: None)
 
     if not engine.rootObjects():
         sys.exit(-1)

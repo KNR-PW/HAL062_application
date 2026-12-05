@@ -1,3 +1,4 @@
+from appconfig import settings
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QTcpSocket
 
@@ -30,7 +31,10 @@ class TcpClient(QObject):
     @Slot(int, list)
     def send_command(self, can_id: int, command: list[int]):
         if self.socket.state() == QAbstractSocket.SocketState.ConnectedState:
-            message = f"{can_id:03}#{''.join(f'{b:02X}' for b in command)}\n"
+            if settings.use_legacy_can_format:
+                message = f"#{can_id:02X}{''.join(f'{b:02X}' for b in command)}"
+            else:
+                message = f"{can_id:03}#{''.join(f'{b:02X}' for b in command)}\n"
             self.socket.write(message.encode("utf-8"))
             self.socket.flush()
 
