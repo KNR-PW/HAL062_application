@@ -24,27 +24,20 @@ if __name__ == "__main__":
     gamepad_thread = inputs.GamepadWorker()
     gamepad_thread.button_pressed.connect(input_manager.handle_gamepad_button)
     gamepad_thread.axis_moved.connect(input_manager.handle_gamepad_axis)
-    gamepad_thread.gamepad_connected.connect(
-        lambda state: setattr(input_state, "gamepad_connected", state)
-    )
-    gamepad_thread.gamepad_inactive.connect(
-        lambda state: setattr(input_state, "gamepad_enabled", False)
-    )
+
+    gamepad_thread.gamepad_connected.connect(input_state.handle_gamepad_connected)
+    gamepad_thread.gamepad_inactive.connect(input_state.handle_gamepad_inactive)
 
     gamepad_thread.start()
 
     rover_api = connections.RoverAPI()
     rover_api.commandSignal.connect(rover_connection.send_command)
 
-    roverLogic_thread = rover_logic.RoverLogic(rover_api, input_state)
-    input_manager.actionSignal.connect(roverLogic_thread.handle_action_signal)
-    input_manager.gamepadSignal.connect(roverLogic_thread.handle_gamepad_signal)
-
-    input_state.gamepad_connectedChanged.connect(roverLogic_thread.handle_state_signal)
-    input_state.gamepad_enabledChanged.connect(roverLogic_thread.handle_state_signal)
-    input_state.control_schemeChanged.connect(roverLogic_thread.handle_state_signal)
-
-    roverLogic_thread.start()
+    rover_logic = rover_logic.RoverLogic(
+        rover_api, input_state, input_manager.axes, input_manager.buttons
+    )
+    input_manager.actionSignal.connect(rover_logic.handle_action_signal)
+    input_state.control_schemeChanged.connect(rover_logic.handle_control_scheme_change)
 
     app.aboutToQuit.connect(gamepad_thread.stop)
 

@@ -1,85 +1,50 @@
-import time
-from typing import Any
-
 from connections import RoverAPI
 from enums import ControlScheme, InputAction
 from inputs import InputState
-from PySide6.QtCore import QThread, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 ROVER_WIDTH = 0.91
 
 
-class RoverLogic(QThread):
-    # Binds the calculated speed to a signal
+class RoverLogic(QObject):
     speedSignal = Signal(float, float)
 
     def __init__(
         self,
         api: RoverAPI,
         input_state: InputState,
+        axes: dict[InputAction, float],
+        buttons: dict[InputAction, bool],
         parent=None,
     ):
         super().__init__(parent)
         self.api = api
-        self.state = input_state
-        self._is_running = True
-        self.enable: Any = self.state.control_scheme == ControlScheme.CHASIS
-        self.gamepad_mode = self.state.gamepad_connected and self.state.gamepad_enabled
+        self.input_state = input_state
+        self.axes = axes
+        self.buttons = buttons
 
-        self.speed_l = 0
-        self.speed_r = 0
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update)
+        self._timer.start(50)
 
-        # Input states
-        self.keys = {
-            InputAction.MAIN_FORWARD: False,
-            InputAction.MAIN_BACKWARD: False,
-            InputAction.MAIN_LEFT: False,
-            InputAction.MAIN_RIGHT: False,
-            InputAction.E_BRAKE: False,
-        }
-
-        self.sticky_keys = self.keys.copy()
-        self.key_speed = 0
+        self.sticky_keys = self.buttons.copy()
         self.key_turn = 0
-
-        self.gamepad = {
-            InputAction.JOY_LT: 0.0,
-            InputAction.JOY_RT: 0.0,
-            InputAction.JOY_LS_X: 0.0,
-        }
+        self.key_speed = 0
 
     @Slot(InputAction, bool)
-    def handle_action_signal(self, action, state):
-        if action not in self.keys:
-            return
-        self.keys[action] = state
-        if not state:
-            self.sticky_keys[action] = False
-
-    @Slot(InputAction, float)
-    def handle_gamepad_signal(self, axis, value):
-        if axis in (InputAction.JOY_RT, InputAction.JOY_LT):
-            self.gamepad[axis] = (1 + value) / 2
-
-        elif axis == InputAction.JOY_LS_X:
-            self.gamepad[axis] = value if abs(value) > 0.10 else 0.0
+    def handle_action_signal(self, action, state): ...
 
     @Slot()
-    def handle_state_signal(self):
-        self.enable = self.state.control_scheme == ControlScheme.CHASIS
-
-        if self.state.gamepad_connected and self.state.gamepad_enabled:
-            self.gamepad_mode = True
-        else:
-            self.gamepad[InputAction.JOY_LT] = 0.0
-            self.gamepad[InputAction.JOY_RT] = 0.0
-            self.gamepad[InputAction.JOY_LS_X] = 0.0
-            self.gamepad_mode = False
+    def handle_control_scheme_change(self):
+        if self.speed_l != 0 or self.speed_r != 0:
+            self.api.set_speed(0, 0)
+            self.key_speed = 0
+            self.key_turn = 0
 
     def _calculate_gamepad_speed(self):
-        lt_value = self.gamepad[InputAction.JOY_LT]
-        rt_value = self.gamepad[InputAction.JOY_RT]
-        joy_ls_x_value = -self.gamepad[InputAction.JOY_LS_X]
+        lt_value = self.axes[InputAction.JOY_LT]
+        rt_value = self.axes[InputAction.JOY_RT]
+        joy_ls_x_value = -self.axes[InputAction.JOY_LS_X]
 
         if lt_value > 0 and rt_value > 0:  # e-brake on screenshot
             print("e-brake triggered")
@@ -95,10 +60,10 @@ class RoverLogic(QThread):
         TURN_SCALAR = 1 / 6  # Replaces / 6
         MAX_SPEED = 1.0
 
-        forward = self.keys[InputAction.MAIN_FORWARD] * ACCELERATION_STEP
-        backward = -self.keys[InputAction.MAIN_BACKWARD] * ACCELERATION_STEP
-        left = self.keys[InputAction.MAIN_LEFT]
-        right = -self.keys[InputAction.MAIN_RIGHT]
+        forward = self.buttons[InputAction.MAIN_FORWARD] * ACCELERATION_STEP
+        backward = -self.buttons[InputAction.MAIN_BACKWARD] * ACCELERATION_STEP
+        left = self.buttons[InputAction.MAIN_LEFT]
+        right = -self.buttons[InputAction.MAIN_RIGHT]
 
         self.key_turn = (left + right) * TURN_SCALAR
 
@@ -123,51 +88,38 @@ class RoverLogic(QThread):
         else:
             self.key_speed = target_speed
 
-        self.sticky_keys = self.keys.copy()
+        self.sticky_keys = self.buttons.copy()
 
-    def run(self):
-        while self._is_running:
-            if not self.enable:
-                if self.speed_l != 0 or self.speed_r != 0:
-                    self.key_speed = 0
-                    self.key_turn = 0
-                    self.speed_l = 0
-                    self.speed_r = 0
-                    self.api.set_speed(0, 0)
+    def _handle_chasis(self):
+        if self.input_state.control_scheme != ControlScheme.CHASIS:
+            return
 
-                time.sleep(0.1)
-                continue
+        if self.buttons[InputAction.E_BRAKE]:
+            self.api.set_speed(0, 0)
+            self.key_speed = 0
+            self.key_turn = 0
+            return
 
-            if self.gamepad_mode:
-                spd_lin, spd_ang = self._calculate_gamepad_speed()
-                self.key_speed = 0
-                self.key_turn = 0
+        if self.input_state.gamepad_enabled:
+            spd_lin, spd_ang = self._calculate_gamepad_speed()
+            self.key_speed = 0
+            self.key_turn = 0
 
-            else:
-                self._calculate_wasd_speed()
-                spd_lin, spd_ang = self.key_speed, self.key_turn
+        else:
+            self._calculate_wasd_speed()
+            spd_lin, spd_ang = self.key_speed, self.key_turn
 
-            self.speed_l = spd_lin - spd_ang * (ROVER_WIDTH / 2)
-            self.speed_r = spd_lin + spd_ang * (ROVER_WIDTH / 2)
+        self.speed_l = spd_lin - spd_ang * (ROVER_WIDTH / 2)
+        self.speed_r = spd_lin + spd_ang * (ROVER_WIDTH / 2)
 
-            max_magnitude = max(abs(self.speed_l), abs(self.speed_r))
-            if max_magnitude > 1.0:
-                self.speed_l = self.speed_l / max_magnitude
-                self.speed_r = self.speed_r / max_magnitude
+        max_magnitude = max(abs(self.speed_l), abs(self.speed_r))
+        if max_magnitude > 1.0:
+            self.speed_l = self.speed_l / max_magnitude
+            self.speed_r = self.speed_r / max_magnitude
 
-            if self.keys[InputAction.E_BRAKE]:
-                self.key_speed = 0
-                self.key_turn = 0
-                self.speed_l = 0
-                self.speed_r = 0
+        self.speedSignal.emit(self.speed_l, self.speed_r)
+        self.api.set_speed(self.speed_l, self.speed_r)
+        print(self.speed_l, self.speed_r)
 
-            self.speedSignal.emit(self.speed_l, self.speed_r)
-            self.api.set_speed(self.speed_l, self.speed_r)
-
-            print(self.speed_l, self.speed_r)
-
-            self.msleep(50)
-
-    def stop(self):
-        self._is_running = False
-        self.wait()
+    def update(self):
+        self._handle_chasis()

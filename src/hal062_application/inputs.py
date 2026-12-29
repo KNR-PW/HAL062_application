@@ -52,17 +52,24 @@ class InputState(QObject):
         super().__init__(parent)
 
         self.gamepad_connected = False
-        self.gamepad_enabled = True
+        self.gamepad_enabled = False
         self.control_scheme = ControlScheme.DISABLED
 
     @computed("control_scheme")
     def control_scheme_name(self) -> str:
         return self.control_scheme.name.capitalize()
 
+    @Slot(bool)
+    def handle_gamepad_connected(self, state):
+        self.gamepad_connected = state
+
+    @Slot()
+    def handle_gamepad_inactive(self):
+        self.gamepad_enabled = False
+
 
 class InputManager(QObject):
     actionSignal = Signal(InputAction, bool)
-    gamepadSignal = Signal(InputAction, float)
 
     def __init__(self, input_state: InputState):
         super().__init__()
@@ -100,6 +107,23 @@ class InputManager(QObject):
             7: InputAction.JOY_SB,
         }
 
+        self.axes = {
+            InputAction.JOY_LS_X: 0.0,
+            InputAction.JOY_LS_Y: 0.0,
+            InputAction.JOY_RS_X: 0.0,
+            InputAction.JOY_RS_Y: 0.0,
+            InputAction.JOY_LT: 0.0,
+            InputAction.JOY_RT: 0.0,
+        }
+
+        self.buttons = {
+            InputAction.MAIN_FORWARD: False,
+            InputAction.MAIN_BACKWARD: False,
+            InputAction.MAIN_LEFT: False,
+            InputAction.MAIN_RIGHT: False,
+            InputAction.E_BRAKE: False,
+        }
+
     # --- RAW INPUT RECEIVERS ---
     @Slot(str)
     def handle_key_press(self, key_name):
@@ -107,8 +131,14 @@ class InputManager(QObject):
         if action is None:
             return
 
+        if action in self.buttons:
+            self.buttons[action] = True
+
         if action == InputAction.TOGGLE_PAD:
-            self.input_state.gamepad_enabled = not self.input_state.gamepad_enabled
+            if self.input_state.gamepad_connected:
+                self.input_state.gamepad_enabled = not self.input_state.gamepad_enabled
+            else:
+                print("Cannot enable gamepad if it's not connected")
 
         elif action == InputAction.CS_NONE:
             self.input_state.control_scheme = ControlScheme.DISABLED
@@ -124,8 +154,13 @@ class InputManager(QObject):
     @Slot(str)
     def handle_key_release(self, key_name):
         action = self.keyboard_map.get(key_name)
-        if action is not None:
-            self.actionSignal.emit(action, False)
+        if action is None:
+            return
+
+        if action in self.buttons:
+            self.buttons[action] = False
+
+        self.actionSignal.emit(action, False)
 
     @Slot(int)
     def handle_gamepad_button(self, button_id, state):
@@ -134,10 +169,14 @@ class InputManager(QObject):
             self.actionSignal.emit(action, state)
 
     @Slot(int, float)
-    def handle_gamepad_axis(self, axis_id, value):
+    def handle_gamepad_axis(self, axis_id: int, value: float):
         action = self.analog_map.get(axis_id)
-        if action is not None and self.input_state.gamepad_enabled:
-            self.gamepadSignal.emit(action, value)
+        if action is None:
+            return
+        if action in (InputAction.JOY_LT, InputAction.JOY_RT):
+            self.axes[action] = (1.0 + value) / 2.0
+        else:
+            self.axes[action] = value
 
 
 class GamepadWorker(QThread):
