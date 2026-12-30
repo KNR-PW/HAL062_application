@@ -198,7 +198,6 @@ class GamepadWorker(QThread):
 
         while self._running:
             if joystick is None:
-                print("trying to connect gamepad")
                 if pygame.joystick.get_count() > 0:
                     joystick = pygame.joystick.Joystick(0)
                     self.gamepad_connected.emit(True)

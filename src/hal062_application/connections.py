@@ -1,5 +1,5 @@
 from appconfig import settings
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QTcpSocket
 
 
@@ -7,13 +7,24 @@ class TcpClient(QObject):
     def __init__(self, ip, port, parent=None):
         super().__init__(parent)
         self.socket = QTcpSocket(self)
-        self.socket.connectToHost(ip, port)
+        self.ip = ip
+        self.port = port
         self.socket.setSocketOption(QAbstractSocket.SocketOption.LowDelayOption, 1)
 
         # Connect QTcpSocket signals to handler methods
         self.socket.connected.connect(self.on_connected)
         # self.socket.readyRead.connect(self.on_ready_read)
         self.socket.errorOccurred.connect(self.on_error)
+        self.socket.disconnected.connect(self.on_disconnect)
+
+        self.reconnect()
+
+    def reconnect(self):
+        if self.socket.state() != QAbstractSocket.SocketState.UnconnectedState:
+            self.socket.disconnectFromHost()
+            return
+
+        self.socket.connectToHost(self.ip, self.port)
 
     @Slot()
     def on_connected(self):
@@ -41,6 +52,11 @@ class TcpClient(QObject):
     @Slot(QAbstractSocket.SocketError)
     def on_error(self, socket_error):
         print(f"TCP Error: {self.socket.errorString()}")
+        QTimer.singleShot(1000, self.reconnect)
+
+    @Slot()
+    def on_disconnect(self):
+        QTimer.singleShot(1000, self.reconnect)
 
 
 class RoverAPI(QObject):
