@@ -10,6 +10,7 @@ class AppConfig:
     rover_ip: str = "192.168.2.69"
     rover_port: int = 8888
     use_legacy_can_format: bool = False
+    use_only_tcp: bool = True
 
     @classmethod
     def load(cls) -> AppConfig:
@@ -27,6 +28,7 @@ class AppConfig:
             use_legacy_can_format=data.get(
                 "use_legacy_can_format", defaults.use_legacy_can_format
             ),
+            use_only_tcp=data.get("use_tcp", defaults.use_only_tcp),
         )
 
     def save(self) -> None:

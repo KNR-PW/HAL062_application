@@ -1,23 +1,11 @@
 import os
 
-from PySide6.QtQmlFeatures import computed
-
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "hide"
 
-from typing import TYPE_CHECKING, TypeVar
-
 import pygame
+import state
 from enums import ControlScheme, InputAction
 from PySide6.QtCore import QEvent, QObject, QThread, Signal, Slot
-
-if TYPE_CHECKING:
-    # 1. What Basedpyright sees (perfectly typed dummy decorator)
-    T = TypeVar("T")
-
-    def auto_properties[T](cls: type[T]) -> type[T]: ...
-else:
-    # 2. What Python actually runs at runtime
-    from PySide6.QtQmlFeatures import auto_properties
 
 
 class GlobalKeyboardFilter(QObject):
@@ -42,36 +30,10 @@ class GlobalKeyboardFilter(QObject):
         return super().eventFilter(watched, event)
 
 
-@auto_properties
-class InputState(QObject):
-    gamepad_connectedChanged = Signal()
-    gamepad_enabledChanged = Signal()
-    control_schemeChanged = Signal()
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-
-        self.gamepad_connected = False
-        self.gamepad_enabled = False
-        self.control_scheme = ControlScheme.DISABLED
-
-    @computed("control_scheme")
-    def control_scheme_name(self) -> str:
-        return self.control_scheme.name.capitalize()
-
-    @Slot(bool)
-    def handle_gamepad_connected(self, state):
-        self.gamepad_connected = state
-
-    @Slot()
-    def handle_gamepad_inactive(self):
-        self.gamepad_enabled = False
-
-
 class InputManager(QObject):
     actionSignal = Signal(InputAction, bool)
 
-    def __init__(self, input_state: InputState):
+    def __init__(self, input_state: state.AppState):
         super().__init__()
         self.input_state = input_state
 

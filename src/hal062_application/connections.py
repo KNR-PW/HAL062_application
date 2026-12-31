@@ -4,11 +4,10 @@ from PySide6.QtNetwork import QAbstractSocket, QTcpSocket
 
 
 class TcpClient(QObject):
-    def __init__(self, ip, port, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
         self.socket = QTcpSocket(self)
-        self.ip = ip
-        self.port = port
+        self.is_connected = False
         self.socket.setSocketOption(QAbstractSocket.SocketOption.LowDelayOption, 1)
 
         # Connect QTcpSocket signals to handler methods
@@ -24,10 +23,11 @@ class TcpClient(QObject):
             self.socket.disconnectFromHost()
             return
 
-        self.socket.connectToHost(self.ip, self.port)
+        self.socket.connectToHost(settings.rover_ip, settings.rover_port)
 
     @Slot()
     def on_connected(self):
+        self.is_connected = True
         print("Connected to server successfully!")
         # Example: send initial payload
         # self.send_command("CONNECTED")
@@ -51,11 +51,13 @@ class TcpClient(QObject):
 
     @Slot(QAbstractSocket.SocketError)
     def on_error(self, socket_error):
+        self.is_connected = False
         print(f"TCP Error: {self.socket.errorString()}")
         QTimer.singleShot(1000, self.reconnect)
 
     @Slot()
     def on_disconnect(self):
+        self.is_connected = False
         QTimer.singleShot(1000, self.reconnect)
 
 

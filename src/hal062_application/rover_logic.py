@@ -1,18 +1,16 @@
 from connections import RoverAPI
 from enums import ControlScheme, InputAction
-from inputs import InputState
-from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QTimer, Slot
+from state import AppState
 
 ROVER_WIDTH = 0.91
 
 
 class RoverLogic(QObject):
-    speedSignal = Signal(float, float)
-
     def __init__(
         self,
         api: RoverAPI,
-        input_state: InputState,
+        input_state: AppState,
         axes: dict[InputAction, float],
         buttons: dict[InputAction, bool],
         parent=None,
@@ -28,8 +26,10 @@ class RoverLogic(QObject):
         self._timer.start(50)
 
         self.sticky_keys = self.buttons.copy()
-        self.key_turn = 0
-        self.key_speed = 0
+        self.key_turn = 0.0
+        self.key_speed = 0.0
+        self.speed_l = 0.0
+        self.speed_r = 0.0
 
     @Slot(InputAction, bool)
     def handle_action_signal(self, action, state): ...
@@ -56,11 +56,11 @@ class RoverLogic(QObject):
         return [spd_lin, spd_ang]
 
     def _calculate_wasd_speed(self):
-        ACCELERATION_STEP = 0.05  # Replaces / 10
-        TURN_SCALAR = 1 / 6  # Replaces / 6
+        ACCELERATION_STEP = 0.05
+        TURN_SCALAR = 1 / 6
         MAX_SPEED = 1.0
 
-        forward = self.buttons[InputAction.MAIN_FORWARD] * ACCELERATION_STEP
+        forward: float = self.buttons[InputAction.MAIN_FORWARD] * ACCELERATION_STEP
         backward = -self.buttons[InputAction.MAIN_BACKWARD] * ACCELERATION_STEP
         left = self.buttons[InputAction.MAIN_LEFT]
         right = -self.buttons[InputAction.MAIN_RIGHT]
@@ -117,7 +117,6 @@ class RoverLogic(QObject):
             self.speed_l = self.speed_l / max_magnitude
             self.speed_r = self.speed_r / max_magnitude
 
-        self.speedSignal.emit(self.speed_l, self.speed_r)
         self.api.set_speed(self.speed_l, self.speed_r)
         print(self.speed_l, self.speed_r)
 
