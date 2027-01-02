@@ -56,8 +56,4 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-cache --no-dev \
     && chmod -R a+rX /opt/venv
 
-
-RUN apt-get update && apt-get install -y python3-pip python3-mypy mypy
-RUN pip install --break-system-packages pybind11-stubgen  
-
 CMD ["python", "hal062_application/main.py"]
