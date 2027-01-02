@@ -1,0 +1,33 @@
+import asyncio
+from ..action import Action as Action
+from ..event_handler import EventHandler as EventHandler
+from ..events import Shutdown as Shutdown, TimerEvent as TimerEvent
+from ..frontend import Entity as Entity, Parser as Parser, expose_action as expose_action
+from ..launch_context import LaunchContext as LaunchContext
+from ..launch_description_entity import LaunchDescriptionEntity as LaunchDescriptionEntity
+from ..some_entities_type import SomeEntitiesType as SomeEntitiesType
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType, SomeSubstitutionsType_types_tuple as SomeSubstitutionsType_types_tuple
+from ..utilities import ensure_argument_type as ensure_argument_type, is_a_subclass as is_a_subclass, type_utils as type_utils
+from .opaque_function import OpaqueFunction as OpaqueFunction
+from .pop_environment import PopEnvironment as PopEnvironment
+from .pop_launch_configurations import PopLaunchConfigurations as PopLaunchConfigurations
+from .push_environment import PushEnvironment as PushEnvironment
+from .push_launch_configurations import PushLaunchConfigurations as PushLaunchConfigurations
+from .replace_environment_variables import ReplaceEnvironmentVariables as ReplaceEnvironmentVariables
+from .reset_launch_configurations import ResetLaunchConfigurations as ResetLaunchConfigurations
+from typing import Any, Iterable
+
+class TimerAction(Action):
+    def __init__(self, *, period: float | SomeSubstitutionsType, actions: Iterable[LaunchDescriptionEntity], cancel_on_shutdown: bool | SomeSubstitutionsType = True, **kwargs: Any) -> None: ...
+    @classmethod
+    def parse(cls, entity: Entity, parser: Parser) -> tuple[type['TimerAction'], dict[str, Any]]: ...
+    @property
+    def period(self) -> type_utils.NormalizedValueType: ...
+    @property
+    def actions(self) -> Iterable[LaunchDescriptionEntity]: ...
+    def describe(self) -> str: ...
+    def describe_conditional_sub_entities(self) -> list[tuple[str, Iterable['LaunchDescriptionEntity']]]: ...
+    def handle(self, context: LaunchContext) -> SomeEntitiesType | None: ...
+    def cancel(self) -> None: ...
+    def execute(self, context: LaunchContext) -> None: ...
+    def get_asyncio_future(self) -> asyncio.Future[None] | None: ...

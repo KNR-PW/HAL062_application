@@ -1,0 +1,9 @@
+import launch
+from ..events.lifecycle import ChangeState as ChangeState, StateTransition as StateTransition
+from ..ros_adapters import get_ros_node as get_ros_node
+
+class LifecycleEventManager:
+    def __init__(self, lifecycle_node) -> None: ...
+    @property
+    def node_name(self): ...
+    def setup_lifecycle_manager(self, context: launch.LaunchContext) -> None: ...

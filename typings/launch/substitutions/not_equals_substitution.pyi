@@ -1,0 +1,9 @@
+from ..frontend import expose_substitution as expose_substitution
+from ..launch_context import LaunchContext as LaunchContext
+from .equals_substitution import EqualsSubstitution as EqualsSubstitution
+from typing import Any, Iterable
+
+class NotEqualsSubstitution(EqualsSubstitution):
+    def __init__(self, left: Any | Iterable[Any] | None, right: Any | Iterable[Any] | None) -> None: ...
+    def describe(self) -> str: ...
+    def perform(self, context: LaunchContext) -> str: ...

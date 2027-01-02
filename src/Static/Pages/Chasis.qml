@@ -114,7 +114,7 @@ Rectangle {
                     // Height is proportional to the absolute speed value
                     height: Math.abs(RoverState.speed_r) * ((rightSpeedGauge.height - 4) / 2)
                     
-                    // If positive, draw from center UP. If negative, draw from center DOWN.
+                    // If positive, draw from center UP. If negative, draw frospeedGaugem center DOWN.
                     y: RoverState.speed_r >= 0 
                         ? (rightSpeedGauge.height / 2) - height 
                         : (rightSpeedGauge.height / 2)

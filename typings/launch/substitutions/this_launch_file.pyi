@@ -1,0 +1,13 @@
+from ..frontend.expose import expose_substitution as expose_substitution
+from ..launch_context import LaunchContext as LaunchContext
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from ..substitution import Substitution as Substitution
+from .substitution_failure import SubstitutionFailure as SubstitutionFailure
+from typing import Any, Sequence
+
+class ThisLaunchFile(Substitution):
+    def __init__(self) -> None: ...
+    @classmethod
+    def parse(cls, data: Sequence[SomeSubstitutionsType]) -> tuple[type['ThisLaunchFile'], dict[Any, Any]]: ...
+    def describe(self) -> str: ...
+    def perform(self, context: LaunchContext) -> str: ...

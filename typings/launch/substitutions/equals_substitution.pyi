@@ -1,0 +1,19 @@
+from ..frontend import expose_substitution as expose_substitution
+from ..launch_context import LaunchContext as LaunchContext
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from ..substitution import Substitution as Substitution
+from ..utilities import normalize_to_list_of_substitutions as normalize_to_list_of_substitutions
+from ..utilities.perform_substitutions_impl import perform_substitutions as perform_substitutions
+from ..utilities.type_utils import is_substitution as is_substitution
+from typing import Any, Iterable, Sequence
+
+class EqualsSubstitution(Substitution):
+    def __init__(self, left: Any | Iterable[Any] | None, right: Any | Iterable[Any] | None) -> None: ...
+    @classmethod
+    def parse(cls, data: Sequence[SomeSubstitutionsType]) -> tuple[type['EqualsSubstitution'], dict[str, Any]]: ...
+    @property
+    def left(self) -> list[Substitution]: ...
+    @property
+    def right(self) -> list[Substitution]: ...
+    def describe(self) -> str: ...
+    def perform(self, context: LaunchContext) -> str: ...

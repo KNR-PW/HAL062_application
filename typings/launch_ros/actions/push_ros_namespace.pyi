@@ -1,0 +1,13 @@
+from launch import Action, Substitution as Substitution
+from launch.frontend import Entity as Entity, Parser as Parser
+from launch.launch_context import LaunchContext as LaunchContext
+from launch.some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from launch_ros.utilities import make_namespace_absolute as make_namespace_absolute, prefix_namespace as prefix_namespace
+
+class PushROSNamespace(Action):
+    def __init__(self, namespace: SomeSubstitutionsType, **kwargs) -> None: ...
+    @classmethod
+    def parse(cls, entity: Entity, parser: Parser): ...
+    @property
+    def namespace(self) -> list[Substitution]: ...
+    def execute(self, context: LaunchContext): ...

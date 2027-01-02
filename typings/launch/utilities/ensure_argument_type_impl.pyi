@@ -1,0 +1,3 @@
+from typing import Any, Iterable
+
+def ensure_argument_type(argument: Any, types: type | Iterable[type], argument_name: str, caller: str | None = None) -> None: ...

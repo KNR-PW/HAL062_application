@@ -1,0 +1,13 @@
+from ..action import Action as Action
+from ..frontend import Entity as Entity, Parser as Parser, expose_action as expose_action
+from ..launch_context import LaunchContext as LaunchContext
+from ..utilities import normalize_to_list_of_substitutions as normalize_to_list_of_substitutions, perform_substitutions as perform_substitutions
+from typing import Mapping
+
+class ReplaceEnvironmentVariables(Action):
+    def __init__(self, environment: Mapping[str, str] = {}, **kwargs) -> None: ...
+    @classmethod
+    def parse(cls, entity: Entity, parser: Parser): ...
+    @property
+    def environment(self): ...
+    def execute(self, context: LaunchContext): ...

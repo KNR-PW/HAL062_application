@@ -1,0 +1,9 @@
+from ..event import Event as Event
+
+class Shutdown(Event):
+    name: str
+    def __init__(self, *, reason: str = 'reason not given', due_to_sigint: bool = False) -> None: ...
+    @property
+    def reason(self) -> str: ...
+    @property
+    def due_to_sigint(self) -> bool: ...

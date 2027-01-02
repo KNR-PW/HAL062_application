@@ -1,0 +1,23 @@
+from ..descriptions import Executable as Executable
+from ..frontend import Entity as Entity, Parser as Parser, expose_action as expose_action
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from ..substitution import Substitution as Substitution
+from ..substitutions import TextSubstitution as TextSubstitution
+from .execute_local import ExecuteLocal as ExecuteLocal
+from .shutdown_action import Shutdown as Shutdown
+from typing import Any, Iterable
+
+class ExecuteProcess(ExecuteLocal):
+    def __init__(self, *, cmd: Iterable[SomeSubstitutionsType], prefix: SomeSubstitutionsType | None = None, name: SomeSubstitutionsType | None = None, cwd: SomeSubstitutionsType | None = None, env: dict[SomeSubstitutionsType, SomeSubstitutionsType] | None = None, additional_env: dict[SomeSubstitutionsType, SomeSubstitutionsType] | None = None, **kwargs: Any) -> None: ...
+    @classmethod
+    def parse(cls, entity: Entity, parser: Parser, ignore: list[str] | None = None) -> tuple[type['ExecuteProcess'], dict[str, Any]]: ...
+    @property
+    def name(self) -> str | list[Substitution] | None: ...
+    @property
+    def cmd(self) -> list[str] | list[list[Substitution]]: ...
+    @property
+    def cwd(self) -> str | list[Substitution] | None: ...
+    @property
+    def env(self) -> dict[str, str] | list[tuple[list[Substitution], list[Substitution]]] | None: ...
+    @property
+    def additional_env(self) -> list[tuple[list[Substitution], list[Substitution]]] | None: ...

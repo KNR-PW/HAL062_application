@@ -26,3 +26,7 @@ services:
       # Mount all input devices (gamepads, joysticks, event nodes)
       # Grants container permission to access host input nodes
     privileged: true
+
+    entrypoint: ["/bin/bash"]
+    stdin_open: true
+    tty: true

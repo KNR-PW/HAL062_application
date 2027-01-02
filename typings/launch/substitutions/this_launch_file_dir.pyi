@@ -1,0 +1,13 @@
+from ..frontend.expose import expose_substitution as expose_substitution
+from ..launch_context import LaunchContext as LaunchContext
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from .path_join_substitution import PathSubstitution as PathSubstitution
+from .substitution_failure import SubstitutionFailure as SubstitutionFailure
+from typing import Any, Sequence
+
+class ThisLaunchFileDir(PathSubstitution):
+    def __init__(self) -> None: ...
+    @classmethod
+    def parse(cls, data: Sequence[SomeSubstitutionsType]) -> tuple[type['ThisLaunchFileDir'], dict[str, Any]]: ...
+    def describe(self) -> str: ...
+    def perform(self, context: LaunchContext) -> str: ...

@@ -1,0 +1,3 @@
+from .constants import AMENT_PREFIX_PATH_ENV_VAR as AMENT_PREFIX_PATH_ENV_VAR
+
+def get_search_paths() -> list[str]: ...

@@ -1,0 +1,16 @@
+from ..action import Action as Action
+from ..event import Event as Event
+from ..event_handler import BaseEventHandler as BaseEventHandler
+from ..launch_context import LaunchContext as LaunchContext
+from ..launch_description_entity import LaunchDescriptionEntity as LaunchDescriptionEntity
+from ..some_entities_type import SomeEntitiesType as SomeEntitiesType
+from typing import Any, Callable
+
+class OnActionEventBase(BaseEventHandler):
+    def __init__(self, *, action_matcher: Callable[[Action], bool] | Action | None, on_event: SomeEntitiesType | Callable[[Event, LaunchContext], SomeEntitiesType | None], target_event_cls: type[Event], target_action_cls: type['Action'], **kwargs: Any) -> None: ...
+    def handle(self, event: Event, context: LaunchContext) -> SomeEntitiesType | None: ...
+    def describe(self) -> tuple[str, list[SomeEntitiesType]]: ...
+    @property
+    def handler_description(self) -> str: ...
+    @property
+    def matcher_description(self) -> str: ...

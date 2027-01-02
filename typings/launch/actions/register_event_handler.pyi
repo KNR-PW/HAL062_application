@@ -1,0 +1,13 @@
+from ..action import Action as Action
+from ..event_handler import BaseEventHandler as BaseEventHandler
+from ..launch_context import LaunchContext as LaunchContext
+from ..launch_description_entity import LaunchDescriptionEntity as LaunchDescriptionEntity
+from ..utilities import normalize_to_list_of_entities as normalize_to_list_of_entities
+from typing import Any, Iterable
+
+class RegisterEventHandler(Action):
+    def __init__(self, event_handler: BaseEventHandler, **kwargs: Any) -> None: ...
+    @property
+    def event_handler(self) -> BaseEventHandler: ...
+    def execute(self, context: LaunchContext) -> None: ...
+    def describe_conditional_sub_entities(self) -> list[tuple[str, Iterable[LaunchDescriptionEntity]]]: ...

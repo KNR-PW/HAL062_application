@@ -1,0 +1,6 @@
+from ..parameter_descriptions import ParameterFile as ParameterFile
+from ..parameters_type import EvaluatedParameterValue as EvaluatedParameterValue, EvaluatedParameters as EvaluatedParameters, Parameters as Parameters, ParametersDict as ParametersDict
+from launch.launch_context import LaunchContext as LaunchContext
+
+def evaluate_parameter_dict(context: LaunchContext, parameters: ParametersDict) -> dict[str, EvaluatedParameterValue]: ...
+def evaluate_parameters(context: LaunchContext, parameters: Parameters) -> EvaluatedParameters: ...

@@ -1,0 +1,16 @@
+from ..frontend.expose import expose_substitution as expose_substitution
+from ..launch_context import LaunchContext as LaunchContext
+from ..some_substitutions_type import SomeSubstitutionsType as SomeSubstitutionsType
+from ..substitution import Substitution as Substitution
+from ..utilities import perform_substitutions as perform_substitutions
+from typing import Any, Iterable, Sequence
+
+class StringJoinSubstitution(Substitution):
+    def __init__(self, substitutions: Iterable[SomeSubstitutionsType], delimiter: SomeSubstitutionsType = '') -> None: ...
+    @property
+    def substitutions(self) -> list[list[Substitution]]: ...
+    @property
+    def delimiter(self) -> list[Substitution]: ...
+    @classmethod
+    def parse(cls, data: Sequence[SomeSubstitutionsType]) -> tuple[type['StringJoinSubstitution'], dict[str, Any]]: ...
+    def perform(self, context: LaunchContext) -> str: ...

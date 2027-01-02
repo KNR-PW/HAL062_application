@@ -44,6 +44,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxcb-xkb1 \
     libxkbcommon0 \
     libxkbcommon-x11-0 \
+    python3-pykdl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /tmp/runtime-dir \
     && chown 1000:1000 /tmp/runtime-dir \
@@ -52,7 +53,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-cache \
+RUN uv sync --frozen --no-install-project --no-cache --no-dev \
     && chmod -R a+rX /opt/venv
+
+
+RUN apt-get update && apt-get install -y python3-pip python3-mypy mypy
+RUN pip install --break-system-packages pybind11-stubgen  
 
 CMD ["python", "hal062_application/main.py"]
